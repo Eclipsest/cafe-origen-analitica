@@ -52,27 +52,39 @@ if (ventaMasAlta !== null) {
 console.log("\nVENTAS POR CIUDAD");
 console.log("----------------------------------------------");
 const ventasPorCiudad = totalPorCiudad(ventas);
-for (const [ciudad, total] of Object.entries(ventasPorCiudad)) {
-    const nombreCiudad = ciudad.charAt(0).toUpperCase() + ciudad.slice(1);
-    mostrarLinea(nombreCiudad, mostrarPesos(total));
-}
+console.table(
+    Object.entries(ventasPorCiudad).map(([ciudad, total]) => ({
+        Ciudad: ciudad.charAt(0).toUpperCase() + ciudad.slice(1),
+        "Total vendido": mostrarPesos(total),
+    }))
+);
 
 console.log("\nUNIDADES POR PRODUCTO");
 console.log("----------------------------------------------");
 const productosConUnidades = unidadesPorProducto(ventas);
-for (const [producto, unidades] of Object.entries(productosConUnidades)) {
-    mostrarLinea(producto, unidades.toLocaleString("es-CO"));
-}
+console.table(
+    Object.entries(productosConUnidades).map(([producto, unidades]) => ({
+        Producto: producto,
+        "Unidades vendidas": unidades.toLocaleString("es-CO"),
+    }))
+);
 
 console.log("\nTOP 3 DE PRODUCTOS POR VALOR");
 console.log("----------------------------------------------");
 const topProductos = topProductosPorValor(ventas, 3);
-topProductos.forEach((producto, indice) => {
-    const totalProducto = ventas
-        .filter((v) => v.producto.trim() === producto)
-        .reduce((total, v) => total + valorVenta(v), 0);
-    mostrarLinea(`${indice + 1}. ${producto}`, mostrarPesos(totalProducto));
-});
+console.table(
+    topProductos.map((producto, indice) => {
+        const totalProducto = ventas
+            .filter((v) => v.producto.trim() === producto)
+            .reduce((total, v) => total + valorVenta(v), 0);
+
+        return {
+            Posición: indice + 1,
+            Producto: producto,
+            "Total vendido": mostrarPesos(totalProducto),
+        };
+    })
+);
 
 console.log("\nRESUMEN DE UN DÍA CON VENTAS");
 mostrarResumenDelDia("2026-09-01");
