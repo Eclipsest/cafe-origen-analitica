@@ -69,6 +69,7 @@ console.table(
     }))
 );
 
+
 console.log("\nTOP 3 DE PRODUCTOS POR VALOR");
 console.log("----------------------------------------------");
 const topProductos = topProductosPorValor(ventas, 3);
