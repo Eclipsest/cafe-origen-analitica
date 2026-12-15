@@ -14,6 +14,14 @@ function comparar(nombre, conCiclo, conMetodos) {
     );
 }
 
+function recurrentesCoinciden(datos) {
+    const ordenar = (clientes) => JSON.stringify([...clientes].sort());
+    const fuerzaBruta = ordenar(a.clientesRecurrentes(datos));
+    const conSet = ordenar(a.clientesRecurrentesSet(datos));
+    const conMap = ordenar(a.clientesRecurrentesMap(datos));
+    return fuerzaBruta === conSet && conSet === conMap;
+}
+
 const casos = {
     "completo": ventas,
     "un elemento": [ventas[0]],
@@ -86,6 +94,10 @@ verificar(
     JSON.stringify(a.clientesRecurrentes(ventas)) ===
         JSON.stringify(["C01", "C02", "C03"])
 );
+verificar(
+    "las tres versiones de clientes recurrentes coinciden en el Día 1",
+    recurrentesCoinciden(ventas)
+);
 const ventasTrazaRecurrentes = ["C01", "C02", "C01", "C03", "C02"].map(
     (cliente, indice) => ({ id: indice + 1, cliente })
 );
@@ -93,6 +105,11 @@ verificar(
     "clientesRecurrentes devuelve los clientes repetidos de la traza",
     JSON.stringify(a.clientesRecurrentes(ventasTrazaRecurrentes)) ===
         JSON.stringify(["C01", "C02"])
+);
+const ventasGeneradas5k = generarVentas(5000);
+verificar(
+    "las tres versiones de clientes recurrentes coinciden con 5.000 ventas generadas",
+    recurrentesCoinciden(ventasGeneradas5k)
 );
 
 const ventasGeneradas = generarVentas(100);

@@ -1,8 +1,12 @@
 const { performance } = require("node:perf_hooks");
 const { generarVentas } = require("./generador");
-const { clientesRecurrentes } = require("./analitica");
+const {
+    clientesRecurrentes,
+    clientesRecurrentesSet,
+    clientesRecurrentesMap,
+} = require("./analitica");
 
-const tamanos = [1000, 2000, 4000, 8000, 16000];
+const tamanos = [1000, 10000, 100000];
 const resultados = [];
 
 function mediana(valores) {
@@ -10,48 +14,53 @@ function mediana(valores) {
     return ordenados[Math.floor(ordenados.length / 2)];
 }
 
-function medir(n, repeticiones = 3) {
-    const ventas = generarVentas(n);
+let tiempoOriginal10000;
+const funciones = [
+    ["original", clientesRecurrentes],
+    ["Set", clientesRecurrentesSet],
+    ["Map", clientesRecurrentesMap],
+];
+
+function medir(nombre, funcion, ventas, repeticiones = 3) {
     const tiempos = [];
 
     for (let repeticion = 1; repeticion <= repeticiones; repeticion += 1) {
-        const etiqueta = `clientesRecurrentes n=${n} ejecución=${repeticion}`;
+        const etiqueta = `${nombre} n=${ventas.length} ejecución=${repeticion}`;
         console.time(etiqueta);
         const inicio = performance.now();
-        clientesRecurrentes(ventas);
-        const tiempo = performance.now() - inicio;
+        funcion(ventas);
         console.timeEnd(etiqueta);
-        tiempos.push(tiempo);
+        tiempos.push(performance.now() - inicio);
     }
 
-    const tiempoMs = mediana(tiempos);
-    const resultado = { n, tiempoMs: Number(tiempoMs.toFixed(3)) };
-    resultados.push(resultado);
-    return { ...resultado, tiempoMs };
+    return mediana(tiempos);
 }
 
-for (const n of tamanos) medir(n);
+for (const n of tamanos) {
+    const ventas = generarVentas(n);
+    const fila = { ventas: n };
 
-const referencia = resultados[resultados.length - 1];
-const factor100000 = (100000 / referencia.n) ** 2;
-const estimacion100000Ms = referencia.tiempoMs * factor100000;
-console.log(
-    `Proyección cuadrática 100.000: ${(estimacion100000Ms / 1000).toFixed(3)} s ` +
-        `(desde n=${referencia.n}; ejecución permitida solo si es menor a 120 s).`
-);
+    for (const [nombre, funcion] of funciones) {
+        if (nombre === "original" && n === 100000) {
+            const estimacionMs = tiempoOriginal10000 * (n / 10000) ** 2;
+            fila.original = `Omitida; proyección ${(estimacionMs / 1000).toFixed(2)} s`;
+            continue;
+        }
 
-if (estimacion100000Ms < 120000) {
-    medir(100000, 1);
-} else {
-    console.log("No se ejecuta n=100.000 porque la proyección alcanza o supera 120 s.");
+        const tiempoMs = medir(`${nombre} clientes recurrentes`, funcion, ventas);
+        fila[nombre] = `${tiempoMs.toFixed(3)} ms`;
+
+        if (nombre === "original" && n === 10000) {
+            tiempoOriginal10000 = tiempoMs;
+        }
+
+        if (n === 100000 && (nombre === "Set" || nombre === "Map") && tiempoMs >= 1000) {
+            console.error(`${nombre} superó el objetivo de un segundo: ${tiempoMs.toFixed(3)} ms`);
+            process.exitCode = 1;
+        }
+    }
+
+    resultados.push(fila);
 }
 
-const medicion100000 = resultados.find((resultado) => resultado.n === 100000);
-const fuenteMillon = medicion100000 || referencia;
-const estimacionMillonMs =
-    fuenteMillon.tiempoMs * (1000000 / fuenteMillon.n) ** 2;
-console.log(
-    `Proyección cuadrática 1.000.000: ${(estimacionMillonMs / 1000).toFixed(3)} s ` +
-        `(desde n=${fuenteMillon.n}).`
-);
 console.table(resultados);

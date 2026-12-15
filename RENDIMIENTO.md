@@ -10,6 +10,14 @@ La columna de operaciones muestra conteos explícitos de las versiones instrumen
 
 ## Complejidad y evidencia
 
+### Funciones optimizadas de clientes recurrentes
+
+| Función | Qué hace | Tiempo | Espacio | Justificación y evidencia |
+| --- | --- | --- | --- | --- |
+| `clientesRecurrentesSet` | Encuentra clientes que aparecen más de una vez. | `O(n)` esperado | `O(u + r)`, peor caso `O(n)` | Un recorrido con `Set.has`/`Set.add`; 1,120 ms a 10.000 y 11,773 ms a 100.000. |
+| `comprasPorCliente` | Cuenta las compras de cada cliente. | `O(n)` esperado | `O(u)`, peor caso `O(n)` | Un recorrido con `Map.has`/`get`/`set`; su costo temporal está incluido en la medición de `clientesRecurrentesMap`. |
+| `clientesRecurrentesMap` | Devuelve clientes con conteo mayor que uno. | `O(n + u)`, esperado; `O(n)` | `O(u + r)`, peor caso `O(n)` | Cuenta ventas y recorre las claves del mapa; 1,495 ms a 10.000 y 11,067 ms a 100.000. |
+
 | Función | Qué hace | Tiempo | Espacio | Justificación basada en el código | Evidencia con 10.000 ventas |
 | --- | --- | --- | --- | --- | --- |
 | `valorVenta` | Multiplica cantidad por precio. | `O(1)` | `O(1)` | Una multiplicación y un escalar de retorno. | 0,209 ms en 10.000 llamadas. |
@@ -72,7 +80,7 @@ Los tiempos proyectados de las funciones lineales son órdenes de magnitud estim
 
 Ordenados por impacto al crecer el historial, considerando tiempo, memoria adicional y mediciones:
 
-1. **`clientesRecurrentes`:** mayor riesgo. Con los datos del generador pasó de 309,618 ms en 10.000 a 42,392242 s en 100.000. Los ciclos ya exigen comparar `n(n-1)/2` parejas; `includes` agrega búsquedas y el peor caso estricto puede ser cúbico.
+1. **`clientesRecurrentes` original:** mayor riesgo si se usa en producción. Con el generador pasó de 319,112 ms en 10.000 a una proyección de 31,91 s para 100.000; una ejecución anterior midió 42,392242 s. Compara `n(n-1)/2` parejas y `includes` agrega búsquedas; el peor caso estricto puede ser cúbico. Las alternativas Set y Map medidas quedan por debajo de un segundo para 100.000 ventas.
 2. **`totalCiudadCadena`, `unidadesVendidasM` y `ventasPorCiudadM`:** tiempo lineal, pero crean arreglos proporcionales a `n` o a las coincidencias; presionan memoria en servidores limitados.
 3. **`totalPorCiudad`, `unidadesPorProducto` y `topProductosPorValor`:** el tiempo es lineal más el ordenamiento de productos; memoria proporcional a categorías distintas. El costo aumenta si las claves dejan de ser pocas.
 4. **Recorridos lineales con memoria constante:** sumas, máximo, promedio y consultas por ciudad/fecha tardan más al crecer `n`, pero conservan pocos escalares y su crecimiento es predecible.
@@ -80,6 +88,13 @@ Ordenados por impacto al crecer el historial, considerando tiempo, memoria adici
 
 ## Plan de optimización
 
-La primera prioridad es `clientesRecurrentes`. El trabajo repetido es volver a comparar una venta con muchas otras para descubrir clientes repetidos, y luego buscar el cliente en `recurrentes` con `includes` para evitar duplicarlo.
+La primera prioridad era `clientesRecurrentes`: volvía a comparar parejas y buscaba resultados con `includes`. Esa optimización ya se implementó con `Set` y `Map`; la versión cuadrática queda como referencia.
 
-Sin implementarlo todavía, la alternativa es guardar en un `Map` el número de compras por cliente durante un único recorrido. Al final se devuelven las claves cuyo conteo sea mayor que uno. Así se evita tanto la comparación de parejas como la búsqueda repetida en el arreglo de resultados; el tiempo esperado pasa a `O(n)` y se guarda un conteo por cliente distinto (`O(u)` memoria). Se debe confirmar primero si el orden de salida debe conservar el orden de primera aparición.
+| Variante | Tiempo medido (10.000) | Tiempo medido (100.000) | Proyección (1.000.000) | Tiempo esperado | Memoria adicional |
+| --- | ---: | ---: | ---: | --- | --- |
+| Original | 319,112 ms | Omitido; proyección 31,91 s | 3.191,12 s (aprox. 53,2 min), desde 10.000 con modelo cuadrático | `O(n²)` típico de los datos generados; hasta `O(n³)` en el peor caso por `includes` | `O(r)`; peor caso `O(n)` |
+| `clientesRecurrentesSet` | 1,120 ms | 11,773 ms | 117,73 ms, desde 100.000 con modelo lineal | `O(n)` esperado | `O(u + r)`, peor caso `O(n)` |
+| `comprasPorCliente` | Incluida en la medición de Map | Incluida en la medición de Map | No se proyecta aisladamente | `O(n)` esperado | `O(u)`, peor caso `O(n)` |
+| `clientesRecurrentesMap` | 1,495 ms | 11,067 ms | 110,67 ms, desde 100.000 con modelo lineal | `O(n + u)`, esperado; `O(n)` | `O(u + r)`, peor caso `O(n)` |
+
+Ambas alternativas optimizadas cumplen el límite de un segundo para 100.000 ventas. Se elige `clientesRecurrentesMap` para el reporte porque además de la lista de recurrentes deja disponible el número de compras por cliente; si solo se requiere detectar repeticiones, `Set` expresa esa intención de forma más directa. El costo de la optimización es guardar clientes distintos en memoria (`O(u)`), en lugar de repetir comparaciones cuadráticas o búsquedas con `includes`.

@@ -244,6 +244,33 @@ Fin Función
 * **¿Qué acumulo?** Sumo el valor generado por cada producto.
 * **¿Cómo agrupo?** Agrupo por nombre de producto en un objeto. Para ordenar, creo una copia de sus entradas, así no modifico el arreglo original de ventas.
 
+## MiniReto — Clientes recurrentes con Set y Map
+
+### Método de resolución
+
+1. **Entender:** la entrada es un arreglo de ventas con `cliente`; la salida es una lista sin duplicados de clientes con más de una compra. El orden de salida no es requisito. El objetivo es procesar 100.000 ventas en menos de un segundo.
+2. **Ejemplos y casos borde:** con los datos del Día 1 las salidas ordenadas son `C01`, `C02`, `C03`. Con `[]` o una venta por cliente, el resultado es `[]`. Si un cliente repite varias veces, debe aparecer una sola vez. Las pruebas comparan Día 1 y 5.000 ventas generadas.
+3. **Fuerza bruta:** `clientesRecurrentes` compara cada posición con todas las posteriores, es decir, `n(n - 1) / 2` pares y tiempo `O(n²)` por los ciclos. Además, `includes` recorre la lista de salida cuando coincide una pareja y puede elevar el peor caso estricto a `O(n³)`. La versión se mantiene como referencia, no se ejecuta en 100.000.
+4. **Optimizar:** guardar clientes vistos permite detectar la segunda compra sin comparar parejas. Una segunda estructura conserva solo recurrentes; alternativamente, un `Map` cuenta compras y al final filtra los conteos mayores que uno.
+5. **Implementar:** `clientesRecurrentesSet` usa `has` y `add` en dos `Set`. `comprasPorCliente` usa `has`, `get` y `set` para contar; `clientesRecurrentesMap` obtiene de ese mapa los clientes con más de una compra.
+6. **Probar y analizar:** `src/verificar.js` compara copias ordenadas para Día 1 y 5.000 ventas. `src/medirRecurrentes.js` usa `console.time` y registra la mediana de tres ejecuciones, con generación de datos fuera del cronómetro.
+
+### Mediciones
+
+Medianas de tres ejecuciones con Node.js v22.22.1; las ventas se generan antes de medir. Los tiempos pequeños varían entre ejecuciones y por la distribución aleatoria de clientes.
+
+| Ventas | Fuerza bruta | Set | Map |
+| ---: | ---: | ---: | ---: |
+| 1.000 | 2,951 ms | 0,244 ms | 0,454 ms |
+| 10.000 | 319,112 ms | 1,120 ms | 1,495 ms |
+| 100.000 | Omitida; proyección cuadrática 31,91 s | 11,773 ms | 11,067 ms |
+
+Al pasar de 1.000 a 10.000, la fuerza bruta aumentó cerca de 108 veces, consistente con crecimiento cuadrático y con el costo adicional de `includes`; Set y Map aumentaron cerca de 4,6 y 3,3 veces. Al pasar de 10.000 a 100.000, las nuevas versiones aumentaron aproximadamente 10,5 y 7,4 veces, alrededor del crecimiento lineal esperado. Ambas procesaron 100.000 ventas en menos de un segundo. La versión original no se ejecutó en ese tamaño: `319,112 ms × (100.000 / 10.000)² = 31,91 s` supera el límite razonable.
+
+### Intercambio entre tiempo y memoria
+
+Set y Map requieren memoria adicional proporcional al número de clientes distintos `u` (y a los recurrentes `r`), `O(u + r)`, que en el peor caso es `O(n)`. El método original conserva solo la lista de salida, `O(r)`, pero repite comparaciones y búsquedas, con costo temporal mucho mayor. Para este reporte se elige `clientesRecurrentesMap` porque además de identificar recurrentes deja disponible el número de compras por cliente; `clientesRecurrentesSet` queda como alternativa más directa cuando solo interesa saber si un cliente ya apareció. Ambos cumplen el objetivo de tiempo y el costo extra de memoria es razonable para 100.000 ventas.
+
 ## MiniReto — Memoria para consultas por ciudad
 
 ### Dos formas de sumar por ciudad
