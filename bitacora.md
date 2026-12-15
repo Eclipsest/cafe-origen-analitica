@@ -244,6 +244,37 @@ Fin Función
 * **¿Qué acumulo?** Sumo el valor generado por cada producto.
 * **¿Cómo agrupo?** Agrupo por nombre de producto en un objeto. Para ordenar, creo una copia de sus entradas, así no modifico el arreglo original de ventas.
 
+## MiniReto — Combos de regalo y frecuencias
+
+### Catálogo y traza del complemento
+
+`src/catalogo.js` guarda los ocho productos como objetos con `producto` y `precio`. La traza de `comboRegaloMap(catalogo, 87000)` muestra cómo el Map conserva precios anteriores y consulta el complemento antes de guardar el producto actual:
+
+| Producto actual | Precio | Complemento buscado | ¿Ya está en el Map? | Acción |
+| --- | ---: | ---: | --- | --- |
+| Origen Nariño 250 g | 26.000 | 61.000 | No | Guarda Nariño a 26.000. |
+| Origen Huila 500 g | 42.000 | 45.000 | No | Guarda Huila a 42.000. |
+| Origen Sierra 500 g | 45.000 | 42.000 | Sí | Devuelve Huila 500 g y Sierra 500 g. |
+
+Consultar antes de guardar evita combinar un producto consigo mismo. La fuerza bruta prueba pares distintos (`i < j`), hasta `m(m - 1) / 2` pares y tiempo `O(m²)`; la versión Map consulta el complemento y guarda cada producto en un solo recorrido, tiempo `O(m)` esperado y memoria `O(m)`. Las pruebas también comprueban 61.000 (Nariño y Taza), un valor imposible y un catálogo vacío.
+
+### Conteo por ciudad y primer cliente único
+
+`productoEstrellaPorCiudad(ventas)` usa un Map por ciudad y un Map interno de frecuencias por producto. Normaliza ciudad con `trim()` y minúsculas; no cuenta ventas con cantidad cero porque no representan compras efectivas según la decisión de casos borde del proyecto. Si hay empate, gana el producto que apareció primero en el historial: el recorrido de cada Map preserva el orden de inserción y solo se reemplaza el máximo cuando el conteo es estrictamente mayor. Con el Día 1 devuelve Medellín → Origen Huila 500 g, Bogotá → Origen Nariño 250 g, Cali → Prensa francesa y Pereira → Origen Huila 500 g.
+
+`primerClienteUnico(ventas)` recorre dos veces: primero cuenta las compras por cliente en un Map y luego vuelve a las ventas en orden para devolver el primero con conteo uno. Con el Día 1 devuelve `C04`; con una entrada vacía o sin clientes únicos devuelve `null`.
+
+### Complejidad
+
+| Función | Tiempo | Espacio adicional | Justificación |
+| --- | --- | --- | --- |
+| `comboRegalo` | `O(m²)` | `O(1)` | Prueba pares de productos con dos ciclos; solo conserva índices y referencias temporales. |
+| `comboRegaloMap` | `O(m)` esperado | `O(m)` | Un recorrido y búsquedas promedio constantes en el Map de precios vistos. |
+| `productoEstrellaPorCiudad` | `O(n)` esperado | `O(n)` | Cuenta ventas en Maps anidados y recorre las frecuencias para elegir un máximo por ciudad. |
+| `primerClienteUnico` | `O(n)` esperado | `O(u)` | Un Map guarda un conteo por cliente distinto; dos recorridos siguen siendo lineales. |
+
+`src/verificar.js` confirma los combos de 87.000 y 61.000, los casos sin solución y vacío, la estrella por ciudad con una prueba de empate, y `C04` como primer cliente único. Las operaciones de Map se consideran constantes en promedio.
+
 ## MiniReto — Clientes recurrentes con Set y Map
 
 ### Método de resolución

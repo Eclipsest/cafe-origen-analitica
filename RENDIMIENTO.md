@@ -98,3 +98,14 @@ La primera prioridad era `clientesRecurrentes`: volvía a comparar parejas y bus
 | `clientesRecurrentesMap` | 1,495 ms | 11,067 ms | 110,67 ms, desde 100.000 con modelo lineal | `O(n + u)`, esperado; `O(n)` | `O(u + r)`, peor caso `O(n)` |
 
 Ambas alternativas optimizadas cumplen el límite de un segundo para 100.000 ventas. Se elige `clientesRecurrentesMap` para el reporte porque además de la lista de recurrentes deja disponible el número de compras por cliente; si solo se requiere detectar repeticiones, `Set` expresa esa intención de forma más directa. El costo de la optimización es guardar clientes distintos en memoria (`O(u)`), en lugar de repetir comparaciones cuadráticas o búsquedas con `includes`.
+
+## Análisis de combos y frecuencias
+
+| Función | Qué hace | Tiempo | Espacio | Justificación |
+| --- | --- | --- | --- | --- |
+| `comboRegalo` | Prueba pares distintos de productos que sumen el valor objetivo. | `O(m²)` | `O(1)` | Dos ciclos comparan hasta `m(m-1)/2` pares y usan espacio temporal constante. |
+| `comboRegaloMap` | Busca el precio complementario entre productos vistos. | `O(m)` esperado | `O(m)` | Un recorrido y consultas promedio constantes en el Map de precios. |
+| `productoEstrellaPorCiudad` | Cuenta frecuencias de producto por ciudad y devuelve el máximo. | `O(n)` esperado | `O(n)` | Un recorrido con Maps anidados y otro sobre las frecuencias agrupadas. |
+| `primerClienteUnico` | Cuenta compras por cliente y devuelve el primero con una compra. | `O(n)` esperado | `O(u)` | Dos recorridos y un Map de clientes distintos. |
+
+Las funciones se verificaron con catálogo, Día 1 y casos borde; sus latencias no se midieron. `m` es el número de productos del catálogo, `n` las ventas y `u` los clientes distintos.

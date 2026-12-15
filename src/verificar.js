@@ -1,6 +1,7 @@
 const ventas = require("./datos.js");
 const a = require("./analitica");
 const { generarVentas } = require("./generador");
+const catalogo = require("./catalogo");
 
 function verificar(nombre, condicion) {
     console.log(`${nombre}: ${condicion ? "OK" : "DIFERENTE"}`);
@@ -110,6 +111,59 @@ const ventasGeneradas5k = generarVentas(5000);
 verificar(
     "las tres versiones de clientes recurrentes coinciden con 5.000 ventas generadas",
     recurrentesCoinciden(ventasGeneradas5k)
+);
+
+const combo87000 = ["Origen Huila 500 g", "Origen Sierra 500 g"];
+const combo61000 = ["Origen Nariño 250 g", "Taza de cerámica"];
+verificar(
+    "comboRegalo y comboRegaloMap encuentran el combo de 87.000",
+    JSON.stringify(a.comboRegalo(catalogo, 87000)) === JSON.stringify(combo87000) &&
+        JSON.stringify(a.comboRegaloMap(catalogo, 87000)) === JSON.stringify(combo87000)
+);
+verificar(
+    "ambos métodos encuentran el combo de 61.000",
+    JSON.stringify(a.comboRegalo(catalogo, 61000)) === JSON.stringify(combo61000) &&
+        JSON.stringify(a.comboRegaloMap(catalogo, 61000)) === JSON.stringify(combo61000)
+);
+verificar(
+    "ambos métodos devuelven null si no hay combinación o el catálogo está vacío",
+    a.comboRegalo(catalogo, 10000) === null &&
+        a.comboRegaloMap(catalogo, 10000) === null &&
+        a.comboRegalo([], 87000) === null &&
+        a.comboRegaloMap([], 87000) === null
+);
+
+const estrellasEsperadas = {
+    Medellín: "Origen Huila 500 g",
+    Bogotá: "Origen Nariño 250 g",
+    Cali: "Prensa francesa",
+    Pereira: "Origen Huila 500 g",
+};
+verificar(
+    "productoEstrellaPorCiudad devuelve la estrella del Día 1",
+    JSON.stringify(a.productoEstrellaPorCiudad(ventas)) ===
+        JSON.stringify(estrellasEsperadas)
+);
+verificar(
+    "productoEstrellaPorCiudad desempata por primera aparición y omite cantidad cero",
+    JSON.stringify(a.productoEstrellaPorCiudad([
+        { ciudad: "Cali", producto: "Café A", cantidad: 1 },
+        { ciudad: "Cali", producto: "Café B", cantidad: 1 },
+        { ciudad: "cali ", producto: "Café C", cantidad: 0 },
+    ])) === JSON.stringify({ Cali: "Café A" })
+);
+verificar(
+    "productoEstrellaPorCiudad acepta un arreglo vacío",
+    JSON.stringify(a.productoEstrellaPorCiudad([])) === "{}"
+);
+verificar(
+    "primerClienteUnico devuelve C04 y maneja entradas sin únicos",
+    a.primerClienteUnico(ventas) === "C04" &&
+        a.primerClienteUnico([]) === null &&
+        a.primerClienteUnico([
+            { cliente: "C01" },
+            { cliente: "C01" },
+        ]) === null
 );
 
 const ventasGeneradas = generarVentas(100);

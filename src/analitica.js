@@ -107,6 +107,98 @@ function clientesRecurrentesMap(ventas) {
     return recurrentes;
 }
 
+function comboRegalo(catalogo, valor) {
+    for (let i = 0; i < catalogo.length; i += 1) {
+        for (let j = i + 1; j < catalogo.length; j += 1) {
+            const primero = catalogo[i];
+            const segundo = catalogo[j];
+            if (
+                primero.producto !== segundo.producto &&
+                primero.precio + segundo.precio === valor
+            ) {
+                return [primero.producto, segundo.producto];
+            }
+        }
+    }
+
+    return null;
+}
+
+function comboRegaloMap(catalogo, valor) {
+    const preciosVistos = new Map();
+
+    for (const producto of catalogo) {
+        const complemento = valor - producto.precio;
+        if (preciosVistos.has(complemento)) {
+            const anterior = preciosVistos.get(complemento);
+            if (anterior.producto !== producto.producto) {
+                return [anterior.producto, producto.producto];
+            }
+        }
+
+        if (!preciosVistos.has(producto.precio)) {
+            preciosVistos.set(producto.precio, producto);
+        }
+    }
+
+    return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+    const frecuenciasPorCiudad = new Map();
+
+    for (const venta of ventas) {
+        if (venta.cantidad <= 0) continue;
+
+        const ciudadNormalizada = venta.ciudad.trim().toLowerCase();
+        if (!frecuenciasPorCiudad.has(ciudadNormalizada)) {
+            const ciudadVisible =
+                ciudadNormalizada.charAt(0).toUpperCase() + ciudadNormalizada.slice(1);
+            frecuenciasPorCiudad.set(ciudadNormalizada, {
+                nombre: ciudadVisible,
+                productos: new Map(),
+            });
+        }
+
+        const productos = frecuenciasPorCiudad.get(ciudadNormalizada).productos;
+        productos.set(venta.producto, (productos.get(venta.producto) || 0) + 1);
+    }
+
+    const estrellas = {};
+    for (const { nombre, productos } of frecuenciasPorCiudad.values()) {
+        let productoEstrella = null;
+        let aparicionesMaximas = 0;
+
+        for (const [producto, apariciones] of productos) {
+            if (apariciones > aparicionesMaximas) {
+                productoEstrella = producto;
+                aparicionesMaximas = apariciones;
+            }
+        }
+
+        estrellas[nombre] = productoEstrella;
+    }
+
+    return estrellas;
+}
+
+function primerClienteUnico(ventas) {
+    const compras = new Map();
+
+    for (const venta of ventas) {
+        const cantidad = compras.has(venta.cliente)
+            ? compras.get(venta.cliente) + 1
+            : 1;
+        compras.set(venta.cliente, cantidad);
+    }
+
+    for (const venta of ventas) {
+        if (compras.get(venta.cliente) === 1) return venta.cliente;
+    }
+
+    return null;
+}
+
 function ticketPromedio(ventas) {
     let total = 0;
     let validas = 0;
@@ -221,6 +313,10 @@ module.exports = {
     clientesRecurrentesSet,
     comprasPorCliente,
     clientesRecurrentesMap,
+    comboRegalo,
+    comboRegaloMap,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
     ticketPromedio,
     ventasPorCiudad,
     totalCiudadCadena,
