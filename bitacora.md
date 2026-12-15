@@ -276,6 +276,12 @@ La tabla considera memoria adicional y no cuenta el arreglo de entrada ni los ob
 
 `totalPorCiudad` no usa `O(1)` espacial: el objeto de resultados crece con las ciudades que aparecen. `topProductosPorValor` tampoco es constante: guarda totales y ordena una colección de hasta `p` productos distintos. En el catálogo actual `c` y `p` son pequeños, pero en el peor caso ambos pueden crecer hasta `n`.
 
+### Revisión independiente del informe
+
+**Observación del revisor:** El informe es consistente con el código, pero las medianas de las funciones medidas a 10.000 ventas y el tiempo del generador no estaban registradas en esta bitácora, lo que hacía más difícil rastrear cómo se obtuvieron.
+
+**Respuesta:** Añadí al informe la versión de Node.js, el uso de `performance.now()`, el conjunto común de 10.000 ventas, la mediana de cinco ejecuciones y la medición separada de la generación. Los valores por función y las proyecciones quedan en las tablas de `RENDIMIENTO.md`; las cifras de clientes recurrentes conservan además sus mediciones y proyecciones previas en esta bitácora. La revisión fue independiente y automatizada; no se presentó como revisión de una persona del equipo.
+
 ## Depuración de errores reportados
 
 ### 1. Bogotá aparece dos veces
