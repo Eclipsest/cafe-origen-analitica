@@ -244,6 +244,38 @@ Fin Función
 * **¿Qué acumulo?** Sumo el valor generado por cada producto.
 * **¿Cómo agrupo?** Agrupo por nombre de producto en un objeto. Para ordenar, creo una copia de sus entradas, así no modifico el arreglo original de ventas.
 
+## MiniReto — Memoria para consultas por ciudad
+
+### Dos formas de sumar por ciudad
+
+`totalCiudadCadena(ventas, ciudad)` normaliza las ciudades con el primer `map`, conserva coincidencias con `filter`, convierte esas ventas a valores con el segundo `map` y suma con `reduce`. Recorre el arreglo original dos veces completas (`map` y `filter`); los últimos dos recorridos procesan hasta `n` coincidencias. En el peor caso son cuatro etapas de hasta `n` elementos y crea tres arreglos intermedios: el normalizado, el filtrado y el de valores.
+
+`totalCiudadUnaPasada(ventas, ciudad)` normaliza y compara cada ciudad dentro de un único ciclo `for...of`; solo conserva la ciudad buscada y un acumulador. Hace un recorrido completo y no crea arreglos intermedios.
+
+Las dos versiones tienen tiempo `O(n)`. La cadena puede expresarse como `O(4n)`, pero Big O ignora factores constantes: `O(4n) = O(n)`. La diferencia relevante para el servidor con memoria limitada es espacial: la cadena usa `O(n)` por sus arreglos intermedios, mientras que la versión de una pasada usa `O(1)` memoria adicional.
+
+`src/verificar.js` genera 10.000 ventas con `src/generador.js` y confirma que ambas funciones devuelven exactamente el mismo total para Medellín. Se deja `totalCiudadUnaPasada` como la opción de uso cuando importa limitar memoria; se conserva `totalCiudadCadena` como comparación legible de los métodos de arreglo.
+
+### Complejidad espacial del motor
+
+La tabla considera memoria adicional y no cuenta el arreglo de entrada ni los objetos que el llamador ya posee. `n` es el número de ventas, `q` las ventas que pasan un filtro, `c` las ciudades distintas, `p` los productos distintos y `r` los clientes recurrentes.
+
+| Función o grupo de funciones | Memoria adicional | Motivo |
+| --- | --- | --- |
+| `valorVenta`, `registrarOperacion`, `totalVendido`, `totalVendidoInstrumentado`, `unidadesVendidas`, `ventaMayor`, `ventaMayorInstrumentada`, `primeraVentaInstrumentada`, `ticketPromedio`, `ventasPorCiudad`, `totalCiudadUnaPasada` | `O(1)` | Conservan solo escalares, el máximo o un contador/acumulador; el contador de instrumentación lo provee el llamador. |
+| `totalVendidoM` | `O(1)` | `reduce` acumula un escalar sin crear una colección. |
+| `unidadesVendidasM` | `O(n)` | `map` construye un arreglo de cantidades antes de `reduce`. |
+| `ventasPorCiudadM` | `O(n)` en el peor caso | `filter` y `map` crean arreglos intermedios de hasta `n` elementos. |
+| `totalCiudadCadena` | `O(n)` | Crea tres arreglos; el primero también contiene copias normalizadas de las ventas. |
+| `ventasDelDia` | `O(q)`, peor caso `O(n)` | `filter` devuelve las ventas de la fecha elegida. |
+| `totalPorCiudad`, `totalPorCiudadInstrumentado` | `O(c)`, peor caso `O(n)` | El objeto conserva un total por cada ciudad distinta. |
+| `unidadesPorProducto` | `O(p)`, peor caso `O(n)` | El objeto conserva un acumulado por producto distinto. |
+| `topProductosPorValor` | `O(p)`, peor caso `O(n)` | Conserva los totales agrupados y crea entradas/pares y arreglos para ordenar y mapear los productos. |
+| `clientesRecurrentes` | `O(r)`, peor caso `O(n)` | El arreglo de salida conserva los clientes repetidos. |
+| `generarVentas` | `O(n)` | Construye y devuelve `n` registros. |
+
+`totalPorCiudad` no usa `O(1)` espacial: el objeto de resultados crece con las ciudades que aparecen. `topProductosPorValor` tampoco es constante: guarda totales y ordena una colección de hasta `p` productos distintos. En el catálogo actual `c` y `p` son pequeños, pero en el peor caso ambos pueden crecer hasta `n`.
+
 ## Depuración de errores reportados
 
 ### 1. Bogotá aparece dos veces

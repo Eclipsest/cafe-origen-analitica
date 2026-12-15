@@ -111,6 +111,13 @@ verificar(
         ["Medellín", "Bogotá", "Cali", "Pereira"].includes(venta.ciudad)
     )
 );
+const ventasGeneradas10k = generarVentas(10000);
+const totalCiudadCadena10k = a.totalCiudadCadena(ventasGeneradas10k, "Medellín");
+const totalCiudadUnaPasada10k = a.totalCiudadUnaPasada(ventasGeneradas10k, "Medellín");
+verificar(
+    "totalCiudadCadena y totalCiudadUnaPasada coinciden con 10.000 ventas",
+    totalCiudadCadena10k === totalCiudadUnaPasada10k
+);
 
 const diaConVentas = a.ventasDelDia(ventas, "2026-09-01");
 verificar("ventasDelDia encuentra ventas", diaConVentas.length === 2);

@@ -89,6 +89,29 @@ function ventasPorCiudad(ventas, ciudad) {
     return total;
 }
 
+function totalCiudadCadena(ventas, ciudad) {
+    const buscada = ciudad.trim().toLowerCase();
+
+    return ventas
+        .map((v) => ({ ...v, ciudad: v.ciudad.trim().toLowerCase() }))
+        .filter((v) => v.ciudad === buscada)
+        .map(valorVenta)
+        .reduce((total, valor) => total + valor, 0);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+    const buscada = ciudad.trim().toLowerCase();
+    let total = 0;
+
+    for (const v of ventas) {
+        if (v.ciudad.trim().toLowerCase() === buscada) {
+            total += valorVenta(v);
+        }
+    }
+
+    return total;
+}
+
 function ventasDelDia(ventas, fecha) {
     return ventas.filter((v) => v.fecha === fecha);
 }
@@ -158,6 +181,8 @@ module.exports = {
     clientesRecurrentes,
     ticketPromedio,
     ventasPorCiudad,
+    totalCiudadCadena,
+    totalCiudadUnaPasada,
     ventasDelDia,
     totalVendidoM,
     unidadesVendidasM,
