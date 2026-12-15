@@ -40,7 +40,6 @@ Cada función instrumentada recibe un contador con la forma `{ operaciones: 0 }`
 
 **Medición:** Con las 12 ventas actuales se contaron 12 operaciones en `totalVendido`, 25 en `ventaMayor` y 24 en `totalPorCiudad`. Al repetir las ventas 10 veces (120 elementos), los conteos fueron 120, 241 y 240, respectivamente. Los factores observados son 10×, 9,64× y 10×; el conteo adicional fijo de `ventaMayor` es su comprobación inicial de arreglo vacío.
 
-### 1. Traza para totalVendido
 ## Medición con tamaños crecientes
 
 Se ejecutó `node src/medir.js` con los tamaños solicitados. Los conteos coinciden con las fórmulas previstas:
@@ -62,6 +61,61 @@ Al aumentar `n` diez veces, `totalVendido` y `totalPorCiudad` aumentan exactamen
 - [x] `src/medir.js` mide `n = 100`, `1.000`, `10.000` y `100.000` y muestra la tabla.
 - [x] `primeraVentaInstrumentada` sirve como referencia de complejidad constante.
 - [x] Predicciones y resultados se compararon y las cuatro funciones se clasificaron con justificación.
+
+## MiniReto — Clientes recurrentes
+
+### Traza y predicción antes de medir
+
+Para cinco ventas con clientes `[C01, C02, C01, C03, C02]`, el ciclo exterior compara cada posición con las posteriores:
+
+| Índice `i` | Índices `j` comparados | Comparaciones de clientes | Acumulado |
+| ---: | --- | ---: | ---: |
+| 0 | 1, 2, 3, 4 | 4 | 4 |
+| 1 | 2, 3, 4 | 3 | 7 |
+| 2 | 3, 4 | 2 | 9 |
+| 3 | 4 | 1 | 10 |
+| 4 | Ninguno | 0 | 10 |
+
+La función devuelve `[C01, C02]`. En general, los ciclos anidados hacen `n(n - 1) / 2` comparaciones entre clientes: `O(n²)`. Al duplicar `n`, ese conteo se acerca a cuatro veces el anterior.
+
+Antes de medir, predigo que los tiempos de `src/medirRecurrentes.js` crecerán aproximadamente cuatro veces al duplicar el tamaño de entrada. La tabla medirá las medianas de tres ejecuciones para 1.000, 2.000, 4.000, 8.000 y 16.000 ventas; la generación queda fuera del tiempo.
+
+### Costo de `includes`
+
+`recurrentes.includes(cliente)` también compara elementos del arreglo de resultados. Solo se llama cuando coincide el cliente de una pareja. Con la distribución del generador, el número de parejas coincidentes crece aproximadamente de forma lineal y estas búsquedas agregan un costo que también puede ser cuadrático; los ciclos anidados ya garantizan `O(n²)`. En el peor caso para entradas arbitrarias, se pueden acumular muchos clientes recurrentes antes de procesar muchas parejas de otro cliente, y `includes` puede recorrer una lista de tamaño `O(n)` por cada una de `O(n²)` coincidencias. Por eso el peor caso estricto de esta implementación puede llegar a `O(n³)`, aunque las mediciones del generador pueden mostrar el patrón cuadrático de los ciclos.
+
+### Resultados de tiempo y proyecciones
+
+Medición con Node.js v22.22.1 y el generador `src/generador.js`. Para cada tamaño hasta 16.000 se tomó la mediana de tres ejecuciones; la generación de las ventas quedó fuera del cronómetro. Los tiempos dependen del equipo y de la distribución aleatoria de clientes.
+
+| Ventas (`n`) | Tiempo medido | Factor frente al tamaño anterior |
+| ---: | ---: | ---: |
+| 1.000 | 2,939 ms | — |
+| 2.000 | 11,641 ms | 3,96× |
+| 4.000 | 42,072 ms | 3,61× |
+| 8.000 | 203,497 ms | 4,84× |
+| 16.000 | 844,707 ms | 4,15× |
+| 100.000 | 42,392 s (una ejecución) | — |
+
+Los cuatro primeros factores fluctúan, pero están alrededor de 4× al duplicar `n`, en línea con el patrón cuadrático de los ciclos anidados. La proyección cuadrática desde 16.000 fue `0,844707 s × (100.000 / 16.000)² = 32,996 s`, menor que el límite de dos minutos; por eso se ejecutó 100.000 y se midieron 42,392 s.
+
+Desde la medición real de 100.000, la proyección para un millón es `42,392242 s × (1.000.000 / 100.000)² = 4.239,224 s`, aproximadamente 70,7 minutos. Es una estimación, no una ejecución. La variación entre proyección y medida de 100.000 confirma que el crecimiento es una guía, no un cronómetro exacto.
+
+### Diagnóstico para la gerente
+
+Con un millón de compras, el método actual podría tardar alrededor de una hora, porque vuelve a comparar compras del historial entre sí y además busca clientes repetidos en una lista. Conviene cambiarlo por una estrategia que registre clientes ya vistos, para que el reporte siga respondiendo rápido cuando el historial crezca.
+
+### Checklist de cumplimiento
+
+- [x] `clientesRecurrentes` usa ciclos anidados y `recurrentes.includes`; `src/medirRecurrentes.js` mide con `console.time` y `console.timeEnd`.
+- [x] Con los 12 datos del Día 1 devuelve `C01`, `C02` y `C03`.
+- [x] La traza de cinco ventas cuenta 10 comparaciones y generaliza a `n(n - 1) / 2`, que es `O(n²)` para las comparaciones entre parejas.
+- [x] La tabla incluye cinco tamaños duplicados: 1.000, 2.000, 4.000, 8.000 y 16.000.
+- [x] Los factores de tiempo al duplicar `n` se comparan con el crecimiento cuadrático; los valores medidos rondan 4×.
+- [x] La proyección para 100.000 se calculó desde 16.000 y fue menor a dos minutos, por lo que se ejecutó y midió.
+- [x] La proyección para 1.000.000 se calculó desde la medición real de 100.000, no se ejecutó.
+- [x] Se explica el costo adicional de `includes`: el peor caso estricto puede llegar a `O(n³)`, aunque las mediciones del generador muestran un patrón aproximadamente cuadrático.
+- [x] La conclusión para la gerente explica en lenguaje de negocio por qué el reporte tarda y recomienda evitar volver a comparar compras.
 
 ### 1. Traza para totalVendido
 

@@ -81,6 +81,19 @@ verificar(
     a.primeraVentaInstrumentada([], contadorPrimeraVacia) === null &&
         contadorPrimeraVacia.operaciones === 1
 );
+verificar(
+    "clientesRecurrentes encuentra C01, C02 y C03 en el Día 1",
+    JSON.stringify(a.clientesRecurrentes(ventas)) ===
+        JSON.stringify(["C01", "C02", "C03"])
+);
+const ventasTrazaRecurrentes = ["C01", "C02", "C01", "C03", "C02"].map(
+    (cliente, indice) => ({ id: indice + 1, cliente })
+);
+verificar(
+    "clientesRecurrentes devuelve los clientes repetidos de la traza",
+    JSON.stringify(a.clientesRecurrentes(ventasTrazaRecurrentes)) ===
+        JSON.stringify(["C01", "C02"])
+);
 
 const ventasGeneradas = generarVentas(100);
 const clavesVenta = ["id", "fecha", "cliente", "producto", "ciudad", "cantidad", "precio"];
