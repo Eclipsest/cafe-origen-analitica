@@ -20,6 +20,49 @@
 
 ## Verificación manual (Tablas de traza)
 
+## Predicción antes de medir operaciones
+### Predicción para tamaños crecientes
+
+Antes de ejecutar `src/medir.js`, predigo que al multiplicar `n` por 10, `totalVendido` y `totalPorCiudad` multiplicarán sus operaciones por 10. `ventaMayor` cuenta una comprobación inicial y dos operaciones por venta, así que su conteo es `2n + 1` y el factor se acercará a 10. `primeraVentaInstrumentada` cuenta una operación fija, por lo que su conteo no crecerá.
+
+| Función | Operaciones previstas | Factor al multiplicar `n` por 10 | Complejidad prevista |
+| --- | ---: | ---: | --- |
+| `totalVendidoInstrumentado` | `n` | `10×` | `O(n)` |
+| `ventaMayorInstrumentada` | `2n + 1` | Aproximadamente `10×` | `O(n)` |
+| `totalPorCiudadInstrumentado` | `2n` | `10×` | `O(n)` |
+| `primeraVentaInstrumentada` | `1` | `1×` | `O(1)` |
+
+La instrumentación cuenta visitas y comparaciones/decisiones declaradas por cada algoritmo; no cuenta las operaciones aritméticas ni la normalización de texto. Ninguna de estas cuatro funciones tiene ciclos anidados, por lo que no se predice `O(n²)`.
+
+**Predicción:** Si `n` se multiplica por 10, el número de operaciones de `totalVendido`, `ventaMayor` y `totalPorCiudad` se multiplicará aproximadamente por 10, porque las tres funciones recorren las ventas una sola vez. `totalVendido` cuenta una operación por elemento; `ventaMayor` cuenta una visita y una comparación por elemento, además de la comprobación inicial de arreglo vacío; y `totalPorCiudad` cuenta una visita y una comprobación de agrupación por elemento.
+
+Cada función instrumentada recibe un contador con la forma `{ operaciones: 0 }`. Se suma 1 por cada elemento visitado y por cada comparación o decisión indicada arriba; los cálculos aritméticos y la normalización de texto no se cuentan.
+
+**Medición:** Con las 12 ventas actuales se contaron 12 operaciones en `totalVendido`, 25 en `ventaMayor` y 24 en `totalPorCiudad`. Al repetir las ventas 10 veces (120 elementos), los conteos fueron 120, 241 y 240, respectivamente. Los factores observados son 10×, 9,64× y 10×; el conteo adicional fijo de `ventaMayor` es su comprobación inicial de arreglo vacío.
+
+### 1. Traza para totalVendido
+## Medición con tamaños crecientes
+
+Se ejecutó `node src/medir.js` con los tamaños solicitados. Los conteos coinciden con las fórmulas previstas:
+
+| `n` | `totalVendido` | `ventaMayor` | `totalPorCiudad` | `primeraVenta` |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 100 | 201 | 200 | 1 |
+| 1.000 | 1.000 | 2.001 | 2.000 | 1 |
+| 10.000 | 10.000 | 20.001 | 20.000 | 1 |
+| 100.000 | 100.000 | 200.001 | 200.000 | 1 |
+
+Al aumentar `n` diez veces, `totalVendido` y `totalPorCiudad` aumentan exactamente diez veces. `ventaMayor` sigue la fórmula `2n + 1`; sus factores entre filas son aproximadamente 9,96, 10,00 y 10,00, y el término fijo no cambia su clase lineal. `primeraVenta` conserva una operación para todos los tamaños. Por tanto, las funciones medidas se clasifican como `O(n)`, `O(n)`, `O(n)` y `O(1)`, respectivamente; ninguna de estas cuatro es `O(n²)`. El código confirma el resultado: tres funciones recorren `ventas` una vez y `primeraVentaInstrumentada` solo comprueba/accede al primer elemento.
+
+### Checklist del ejercicio
+
+- [x] `src/generador.js` genera `n` ventas con campos del Día 1 y valores dentro de los rangos pedidos.
+- [x] `totalVendidoInstrumentado`, `ventaMayorInstrumentada` y `totalPorCiudadInstrumentado` cuentan visitas y comparaciones/decisiones.
+- [x] La predicción para multiplicar `n` por 10 quedó registrada antes de ejecutar la medición.
+- [x] `src/medir.js` mide `n = 100`, `1.000`, `10.000` y `100.000` y muestra la tabla.
+- [x] `primeraVentaInstrumentada` sirve como referencia de complejidad constante.
+- [x] Predicciones y resultados se compararon y las cuatro funciones se clasificaron con justificación.
+
 ### 1. Traza para totalVendido
 
 | Venta (id) | Operación (Cantidad por Precio) | Total acumulado |

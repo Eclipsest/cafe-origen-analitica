@@ -1,5 +1,6 @@
 const ventas = require("./datos.js");
 const a = require("./analitica");
+const { generarVentas } = require("./generador");
 
 function verificar(nombre, condicion) {
     console.log(`${nombre}: ${condicion ? "OK" : "DIFERENTE"}`);
@@ -41,6 +42,61 @@ const bogotaAgrupada = a.totalPorCiudad(ventasBogota);
 verificar(
     "Bogotá y Bogotá con espacio quedan en un grupo",
     Object.keys(bogotaAgrupada).length === 1 && bogotaAgrupada.bogotá === 3000
+);
+
+const ventasInstrumentadas = [ventas[0]];
+const contadorTotal = { operaciones: 0 };
+const contadorMayor = { operaciones: 0 };
+const contadorCiudad = { operaciones: 0 };
+verificar(
+    "totalVendido instrumentado cuenta una visita",
+    a.totalVendidoInstrumentado(ventasInstrumentadas, contadorTotal) ===
+        a.totalVendido(ventasInstrumentadas) && contadorTotal.operaciones === 1
+);
+verificar(
+    "ventaMayor instrumentada cuenta visita y comparación",
+    a.ventaMayorInstrumentada(ventasInstrumentadas, contadorMayor) ===
+        a.ventaMayor(ventasInstrumentadas) && contadorMayor.operaciones === 3
+);
+const contadorMayorVacio = { operaciones: 0 };
+verificar(
+    "ventaMayor instrumentada cuenta la comprobación de arreglo vacío",
+    a.ventaMayorInstrumentada([], contadorMayorVacio) === null &&
+        contadorMayorVacio.operaciones === 1
+);
+verificar(
+    "totalPorCiudad instrumentado cuenta visita y comprobación",
+    JSON.stringify(a.totalPorCiudadInstrumentado(ventasInstrumentadas, contadorCiudad)) ===
+        JSON.stringify(a.totalPorCiudad(ventasInstrumentadas)) && contadorCiudad.operaciones === 2
+);
+const contadorPrimera = { operaciones: 0 };
+verificar(
+    "primeraVenta instrumentada devuelve la primera venta y cuenta una operación",
+    a.primeraVentaInstrumentada(ventasInstrumentadas, contadorPrimera) ===
+        ventas[0] && contadorPrimera.operaciones === 1
+);
+const contadorPrimeraVacia = { operaciones: 0 };
+verificar(
+    "primeraVenta instrumentada acepta un arreglo vacío",
+    a.primeraVentaInstrumentada([], contadorPrimeraVacia) === null &&
+        contadorPrimeraVacia.operaciones === 1
+);
+
+const ventasGeneradas = generarVentas(100);
+const clavesVenta = ["id", "fecha", "cliente", "producto", "ciudad", "cantidad", "precio"];
+verificar(
+    "generador produce la cantidad solicitada y la estructura del Día 1",
+    ventasGeneradas.length === 100 &&
+        ventasGeneradas.every((venta) => clavesVenta.every((clave) => clave in venta))
+);
+verificar(
+    "generador mantiene cantidad y valores de listas permitidas",
+    ventasGeneradas.every((venta) =>
+        venta.cantidad >= 1 &&
+        venta.cantidad <= 5 &&
+        ["Origen Huila 500 g", "Origen Nariño 250 g", "Prensa francesa", "Origen Sierra 500 g", "Molino manual"].includes(venta.producto) &&
+        ["Medellín", "Bogotá", "Cali", "Pereira"].includes(venta.ciudad)
+    )
 );
 
 const diaConVentas = a.ventasDelDia(ventas, "2026-09-01");

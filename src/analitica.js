@@ -1,8 +1,21 @@
 const valorVenta = (venta) => venta.cantidad * venta.precio;
 
+function registrarOperacion(contador) {
+    contador.operaciones = (contador.operaciones ?? 0) + 1;
+}
+
 function totalVendido(ventas) {
     let total = 0;
     for (const v of ventas) total += valorVenta(v);
+    return total;
+}
+
+function totalVendidoInstrumentado(ventas, contador) {
+    let total = 0;
+    for (const v of ventas) {
+        registrarOperacion(contador);
+        total += valorVenta(v);
+    }
     return total;
 }
 
@@ -19,6 +32,23 @@ function ventaMayor(ventas) {
         if (valorVenta(v) > valorVenta(mayor)) mayor = v;
     }
     return mayor;
+}
+
+function ventaMayorInstrumentada(ventas, contador) {
+    registrarOperacion(contador);
+    if (ventas.length === 0) return null;
+    let mayor = ventas[0];
+    for (const v of ventas) {
+        registrarOperacion(contador);
+        registrarOperacion(contador);
+        if (valorVenta(v) > valorVenta(mayor)) mayor = v;
+    }
+    return mayor;
+}
+
+function primeraVentaInstrumentada(ventas, contador) {
+    registrarOperacion(contador);
+    return ventas.length === 0 ? null : ventas[0];
 }
 
 function ticketPromedio(ventas) {
@@ -68,6 +98,17 @@ function totalPorCiudad(ventas) {
     }, {});
 }
 
+function totalPorCiudadInstrumentado(ventas, contador) {
+    const grupos = {};
+    for (const v of ventas) {
+        registrarOperacion(contador);
+        const clave = v.ciudad.trim().toLowerCase();
+        registrarOperacion(contador);
+        grupos[clave] = (grupos[clave] || 0) + valorVenta(v);
+    }
+    return grupos;
+}
+
 function unidadesPorProducto(ventas) {
     return ventas.reduce((grupos, v) => {
         const clave = v.producto.trim();
@@ -92,8 +133,11 @@ function topProductosPorValor(ventas, k) {
 module.exports = {
     valorVenta,
     totalVendido,
+    totalVendidoInstrumentado,
     unidadesVendidas,
     ventaMayor,
+    ventaMayorInstrumentada,
+    primeraVentaInstrumentada,
     ticketPromedio,
     ventasPorCiudad,
     ventasDelDia,
@@ -101,6 +145,7 @@ module.exports = {
     unidadesVendidasM,
     ventasPorCiudadM,
     totalPorCiudad,
+    totalPorCiudadInstrumentado,
     unidadesPorProducto,
     topProductosPorValor,
 };
