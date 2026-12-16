@@ -199,6 +199,90 @@ function primerClienteUnico(ventas) {
     return null;
 }
 
+function mejorSemanaBruta(dias, k) {
+    if (!Number.isInteger(k) || k <= 0 || k > dias.length) return null;
+
+    let mejorTotal = -Infinity;
+    let mejorInicio = 0;
+
+    for (let inicio = 0; inicio <= dias.length - k; inicio += 1) {
+        let total = 0;
+        for (let offset = 0; offset < k; offset += 1) {
+            total += dias[inicio + offset];
+        }
+
+        if (total > mejorTotal) {
+            mejorTotal = total;
+            mejorInicio = inicio;
+        }
+    }
+
+    return { total: mejorTotal, diaInicio: mejorInicio + 1 };
+}
+
+function mejorSemana(dias, k) {
+    if (!Number.isInteger(k) || k <= 0 || k > dias.length) return null;
+
+    let totalActual = 0;
+    for (let indice = 0; indice < k; indice += 1) {
+        totalActual += dias[indice];
+    }
+
+    let mejorTotal = totalActual;
+    let mejorInicio = 0;
+
+    for (let indice = k; indice < dias.length; indice += 1) {
+        totalActual += dias[indice] - dias[indice - k];
+        if (totalActual > mejorTotal) {
+            mejorTotal = totalActual;
+            mejorInicio = indice - k + 1;
+        }
+    }
+
+    return { total: mejorTotal, diaInicio: mejorInicio + 1 };
+}
+
+function parMasCercano(precios, presupuesto) {
+    if (precios.length < 2) return null;
+
+    const ordenados = [...precios].sort((primero, segundo) => {
+        const precioPrimero = typeof primero === "number" ? primero : primero.precio;
+        const precioSegundo = typeof segundo === "number" ? segundo : segundo.precio;
+        return precioPrimero - precioSegundo;
+    });
+    const precioDe = (elemento) =>
+        typeof elemento === "number" ? elemento : elemento.precio;
+    const nombreDe = (elemento) =>
+        typeof elemento === "number" ? elemento : elemento.producto;
+
+    let izquierda = 0;
+    let derecha = ordenados.length - 1;
+    let mejorPar = null;
+
+    while (izquierda < derecha) {
+        const primero = ordenados[izquierda];
+        const segundo = ordenados[derecha];
+        const precioPrimero = precioDe(primero);
+        const precioSegundo = precioDe(segundo);
+        const total = precioPrimero + precioSegundo;
+
+        if (total <= presupuesto) {
+            if (mejorPar === null || total > mejorPar.total) {
+                mejorPar = {
+                    productos: [nombreDe(primero), nombreDe(segundo)],
+                    precios: [precioPrimero, precioSegundo],
+                    total,
+                };
+            }
+            izquierda += 1;
+        } else {
+            derecha -= 1;
+        }
+    }
+
+    return mejorPar;
+}
+
 function ticketPromedio(ventas) {
     let total = 0;
     let validas = 0;
@@ -317,6 +401,9 @@ module.exports = {
     comboRegaloMap,
     productoEstrellaPorCiudad,
     primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano,
     ticketPromedio,
     ventasPorCiudad,
     totalCiudadCadena,

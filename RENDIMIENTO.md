@@ -99,6 +99,16 @@ La primera prioridad era `clientesRecurrentes`: volvía a comparar parejas y bus
 
 Ambas alternativas optimizadas cumplen el límite de un segundo para 100.000 ventas. Se elige `clientesRecurrentesMap` para el reporte porque además de la lista de recurrentes deja disponible el número de compras por cliente; si solo se requiere detectar repeticiones, `Set` expresa esa intención de forma más directa. El costo de la optimización es guardar clientes distintos en memoria (`O(u)`), en lugar de repetir comparaciones cuadráticas o búsquedas con `includes`.
 
+## Ventana deslizante y dos punteros
+
+| Función | Qué hace | Tiempo | Espacio | Evidencia |
+| --- | --- | --- | --- | --- |
+| `mejorSemanaBruta(dias, k)` | Suma cada ventana de `k` días desde cero. | `O(nk)`; `O(n)` si `k` es fijo | `O(1)` | 0,692 ms para 100.000 días y `k = 7`. |
+| `mejorSemana(dias, k)` | Mantiene la suma de una ventana y actualiza al avanzar. | `O(n)` | `O(1)` | 0,137 ms para 100.000 días y `k = 7`; coincidió con fuerza bruta. |
+| `parMasCercano(precios, presupuesto)` | Ordena una copia y busca el mejor par con dos punteros. | `O(p log p)` por sort y `O(p)` de recorrido | `O(p)` | Verificado con los tres presupuestos solicitados; el catálogo contiene ocho artículos. |
+
+El sort numérico se realiza sobre una copia para preservar el catálogo original; su tiempo `O(p log p)` domina el recorrido de dos punteros. Los tiempos de las funciones de ventana son medianas de tres ejecuciones, con los 100.000 datos generados antes de medir.
+
 ## Análisis de combos y frecuencias
 
 | Función | Qué hace | Tiempo | Espacio | Justificación |

@@ -2,6 +2,7 @@ const ventas = require("./datos.js");
 const a = require("./analitica");
 const { generarVentas } = require("./generador");
 const catalogo = require("./catalogo");
+const { ventasDiariasSeptiembre } = require("./datosDiarios");
 
 function verificar(nombre, condicion) {
     console.log(`${nombre}: ${condicion ? "OK" : "DIFERENTE"}`);
@@ -164,6 +165,62 @@ verificar(
             { cliente: "C01" },
             { cliente: "C01" },
         ]) === null
+);
+
+const semanaSeptiembreBruta = a.mejorSemanaBruta(ventasDiariasSeptiembre, 7);
+const semanaSeptiembre = a.mejorSemana(ventasDiariasSeptiembre, 7);
+verificar(
+    "mejorSemana coincide con fuerza bruta para septiembre",
+    JSON.stringify(semanaSeptiembre) === JSON.stringify(semanaSeptiembreBruta)
+);
+verificar(
+    "mejorSemana de septiembre inicia el día 24 y suma 3.670",
+    JSON.stringify(semanaSeptiembre) === JSON.stringify({ total: 3670, diaInicio: 24 })
+);
+const diasGenerados100k = Array.from(
+    { length: 100000 },
+    () => Math.floor(Math.random() * 801) + 100
+);
+const semanaGeneradaBruta = a.mejorSemanaBruta(diasGenerados100k, 7);
+const semanaGenerada = a.mejorSemana(diasGenerados100k, 7);
+verificar(
+    "mejorSemana coincide con fuerza bruta para 100.000 días generados",
+    JSON.stringify(semanaGenerada) === JSON.stringify(semanaGeneradaBruta)
+);
+verificar(
+    "mejorSemana maneja ventanas inválidas",
+    a.mejorSemana([], 1) === null &&
+        a.mejorSemana(ventasDiariasSeptiembre, 31) === null &&
+        a.mejorSemanaBruta(ventasDiariasSeptiembre, 0) === null
+);
+
+const par100000 = a.parMasCercano(catalogo, 100000);
+const par140000 = a.parMasCercano(catalogo, 140000);
+verificar(
+    "parMasCercano devuelve pares dentro de presupuesto",
+    par100000 !== null && par100000.total <= 100000 &&
+        par140000 !== null && par140000.total <= 140000
+);
+verificar(
+    "parMasCercano devuelve los pares óptimos pedidos",
+    JSON.stringify(par100000) === JSON.stringify({
+        productos: ["Filtros de papel x100", "Origen Huila 1 kg"],
+        precios: [18000, 79000],
+        total: 97000,
+    }) && JSON.stringify(par140000) === JSON.stringify({
+        productos: ["Origen Sierra 500 g", "Prensa francesa"],
+        precios: [45000, 95000],
+        total: 140000,
+    })
+);
+verificar(
+    "parMasCercano devuelve null si el presupuesto no alcanza",
+    a.parMasCercano(catalogo, 40000) === null &&
+        a.parMasCercano([], 100000) === null
+);
+verificar(
+    "parMasCercano no modifica el catálogo",
+    catalogo[0].producto === "Origen Nariño 250 g"
 );
 
 const ventasGeneradas = generarVentas(100);

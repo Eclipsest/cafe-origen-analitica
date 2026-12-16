@@ -340,6 +340,42 @@ La tabla considera memoria adicional y no cuenta el arreglo de entrada ni los ob
 
 **Respuesta:** Añadí al informe la versión de Node.js, el uso de `performance.now()`, el conjunto común de 10.000 ventas, la mediana de cinco ejecuciones y la medición separada de la generación. Los valores por función y las proyecciones quedan en las tablas de `RENDIMIENTO.md`; las cifras de clientes recurrentes conservan además sus mediciones y proyecciones previas en esta bitácora. La revisión fue independiente y automatizada; no se presentó como revisión de una persona del equipo.
 
+## MiniReto — Ventana deslizante y dos punteros
+
+### Mejor semana de ventas
+
+`mejorSemanaBruta(dias, k)` vuelve a sumar cada ventana desde cero: hay `n-k+1` inicios y se suman `k` días en cada uno. Su tiempo es `O(nk)` (o `O(n)` cuando `k` es fijo) y su espacio adicional es `O(1)`. `mejorSemana(dias, k)` suma la primera ventana y para cada avance resta el día que sale y suma el que entra; su tiempo es `O(n)` y espacio `O(1)`. Ambas devuelven `{ total, diaInicio }` con día de inicio basado en 1, conservan la primera semana en caso de empate y devuelven `null` si `k` es inválido o mayor que los datos.
+
+Para los totales diarios de septiembre, la mejor ventana es del día 24 al 30:
+
+| Inicio | Días incluidos | Suma |
+| ---: | --- | ---: |
+| 1 | 320 + 410 + 280 + 390 + 510 + 620 + 700 | 3.230 |
+| 2 | 410 + 280 + 390 + 510 + 620 + 700 + 300 | 3.210 |
+| 3 | 280 + 390 + 510 + 620 + 700 + 300 + 290 | 3.090 |
+
+El máximo de todo septiembre es `3.670` miles de pesos (`3.670.000` pesos), con inicio en el día 24. En los primeros 100.000 días generados, ambas versiones devolvieron el mismo resultado. La mediana de tres ejecuciones fue 0,692 ms para fuerza bruta y 0,137 ms para ventana deslizante; los datos se generaron antes de medir.
+
+### Par más cercano al presupuesto
+
+`parMasCercano` ordena una copia de precios en forma numérica, coloca punteros en ambos extremos y ajusta uno en cada paso: si la suma excede el presupuesto, baja el puntero derecho; si cabe, registra la mejor suma y avanza el izquierdo para intentar acercarse más.
+
+Para presupuesto 100.000, la traza es:
+
+| Precio izquierdo | Precio derecho | Suma | Decisión |
+| ---: | ---: | ---: | --- |
+| 18.000 (Filtros x100) | 120.000 (Molino) | 138.000 | Supera presupuesto; mover derecha hacia un precio menor. |
+| 18.000 (Filtros x100) | 95.000 (Prensa) | 113.000 | Supera; mover derecha. |
+| 18.000 (Filtros x100) | 79.000 (Huila 1 kg) | 97.000 | Cabe; guardar como mejor y mover izquierda. |
+| 26.000 (Nariño) | 79.000 (Huila 1 kg) | 105.000 | Supera; mover derecha. |
+| 26.000 (Nariño) | 45.000 (Sierra) | 71.000 | Cabe, no mejora 97.000; mover izquierda. |
+| 35.000 (Taza) | 45.000 (Sierra) | 80.000 | Cabe, no mejora; mover izquierda. |
+| 42.000 (Huila 500 g) | 45.000 (Sierra) | 87.000 | Cabe, no mejora; mover izquierda y terminar. |
+
+El resultado es Filtros de papel x100 + Origen Huila 1 kg, total 97.000. Con 140.000 se obtiene Origen Sierra 500 g + Prensa francesa, total exacto 140.000; con 40.000 no hay par y se devuelve `null`. El catálogo original conserva su orden.
+
+La ventana deslizante es `O(n)` tiempo y `O(1)` espacio; fuerza bruta es `O(nk)` tiempo y `O(1)` espacio. Los dos punteros recorren una vez la copia ordenada (`O(p)`); el ordenamiento domina, así que `parMasCercano` es `O(p log p)` tiempo y `O(p)` espacio por la copia.
+
 ## Depuración de errores reportados
 
 ### 1. Bogotá aparece dos veces
