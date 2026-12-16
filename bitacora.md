@@ -1,3 +1,46 @@
+
+| MiniReto | Qué se construyó | Estrategia aplicada |
+| ---: | --- | --- |
+| 1 | Estructura inicial y exploración del conjunto de ventas. | Identificar campos, volumen y casos borde antes de calcular. |
+| 2 | Indicadores básicos y trazas manuales. | Descomponer cálculos y comprobarlos con ejemplos pequeños. |
+| 3 | Versiones con ciclos y métodos; agrupaciones. | Comparar resultados equivalentes y usar métodos cuando aclaran la transformación. |
+| 4 | Primer reporte de ventas v0.1. | Integrar indicadores en tablas legibles. |
+| 5 | Generador e instrumentación de operaciones. | Predecir crecimiento, contar operaciones y medir tamaños crecientes. |
+| 6 | Búsqueda original de clientes recurrentes. | Implementar fuerza bruta, trazar parejas y medir su crecimiento. |
+| 7 | Consulta por ciudad encadenada y de una pasada. | Comparar recorridos y arreglos intermedios según memoria disponible. |
+| 8 | Informe de rendimiento v0.2. | Clasificar tiempo/espacio, proyectar desde mediciones, ordenar riesgos y solicitar revisión. |
+| 9 | Alternativas de clientes recurrentes con Set y Map. | Guardar vistos o frecuencias para evitar comparaciones repetidas. |
+| 10 | Combo de regalo, producto estrella y cliente único. | Usar Map para complementos/frecuencias y dos recorridos para respetar el orden de entrada. |
+| 11 | Mejor semana y par bajo presupuesto. | Reutilizar la suma de ventana y ordenar una copia para mover dos punteros. |
+| 12 | Reporte integrado v1.0 y documentación de entrega. | Componer funciones optimizadas, leer `process.argv`, medir versiones y verificar desde clon limpio. |
+
+## Mediciones de entrega v1.0
+
+`src/medirReporte.js` lanzó cada versión como proceso separado, incluyó generación y salida capturada, y calculó la mediana de tres ejecuciones:
+
+| Ventas | v0.1 | v1.0 | Diferencia |
+| ---: | ---: | ---: | ---: |
+| 10.000 | 119,908 ms | 127,440 ms | v1.0 +6,3 % |
+| 100.000 | 198,793 ms | 239,084 ms | v1.0 +20,3 % |
+
+El v1.0 tarda más porque añade clientes recurrentes, producto estrella, combo de regalo, cliente para cupón y mejor semana. Aun así, el reporte de 100.000 ventas quedó muy por debajo del límite de cinco segundos. No se afirma una reducción de tiempo frente a v0.1: la mejora es que responde más preguntas manteniendo la latencia objetivo. El reporte final no ejecuta las funciones de fuerza bruta.
+
+| MiniReto | Qué se construyó | Estrategia aplicada |
+| ---: | --- | --- |
+| 1 | Estructura inicial y exploración del conjunto de ventas. | Identificar campos, volumen y casos borde antes de calcular. |
+| 2 | Indicadores básicos y trazas manuales. | Descomponer cálculos y comprobarlos con ejemplos pequeños. |
+| 3 | Versiones con ciclos y métodos; agrupaciones. | Comparar resultados equivalentes y usar métodos cuando aclaran la transformación. |
+| 4 | Primer reporte de ventas v0.1. | Integrar indicadores en tablas legibles. |
+| 5 | Generador e instrumentación de operaciones. | Predecir crecimiento, contar operaciones y medir tamaños crecientes. |
+| 6 | Búsqueda original de clientes recurrentes. | Implementar fuerza bruta, trazar parejas y medir su crecimiento. |
+| 7 | Consulta por ciudad encadenada y de una pasada. | Comparar recorridos y arreglos intermedios según memoria disponible. |
+| 8 | Informe de rendimiento v0.2. | Clasificar tiempo/espacio, proyectar desde mediciones, ordenar riesgos y solicitar revisión. |
+| 9 | Alternativas de clientes recurrentes con Set y Map. | Guardar vistos o frecuencias para evitar comparaciones repetidas. |
+| 10 | Combo de regalo, producto estrella y cliente único. | Usar Map para complementos/frecuencias y dos recorridos para respetar el orden de entrada. |
+| 11 | Mejor semana y par bajo presupuesto. | Reutilizar la suma de ventana y ordenar una copia para mover dos punteros. |
+| 12 | Reporte integrado v1.0 y documentación de entrega. | Componer funciones optimizadas, leer `process.argv`, medir versiones y verificar desde clon limpio. |
+
+El reporte final usa agregaciones lineales o constantes respecto a las ventas; las soluciones por fuerza bruta se conservan para comparar y probar, pero no se invocan desde la entrega v1.0.
 ## Diccionario de datos
 
 * **id**: `Number` — Identificador único de cada registro de venta.
@@ -395,3 +438,5 @@ La ventana deslizante es `O(n)` tiempo y `O(1)` espacio; fuerza bruta es `O(nk)`
 * **Prueba realizada:** `src/verificar.js` busca las ventas del `"2026-09-07"` y comprueba que `ticketPromedio` devuelve `0`, no `NaN`.
 * **Causa:** No hay ventas válidas para usar como divisor.
 * **Corrección:** `ticketPromedio` devuelve `0` cuando no encuentra ventas válidas; solo divide cuando el contador es mayor que cero.
+
+## Cierre semanal — Motor Café Origen v1.0

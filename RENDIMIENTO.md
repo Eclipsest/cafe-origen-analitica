@@ -76,6 +76,17 @@ Para las funciones lineales se extrapola el tiempo medido con 10.000 ventas mult
 
 Los tiempos proyectados de las funciones lineales son órdenes de magnitud estimados desde una muestra pequeña; no incluyen la lectura de datos, arranque del proceso ni salida del reporte. Para `clientesRecurrentes`, la ejecución con 10.000 ventas tardó 309,618 ms y con 100.000 tardó 42,392242 s. La proyección de un millón usa la segunda medición y factor 100; como el peor caso del algoritmo es `O(n³)`, una entrada con una distribución adversa puede tardar mucho más.
 
+## Comparación de reporte v0.1 y v1.0
+
+`src/medirReporte.js` ejecuta cada versión como proceso Node independiente en el mismo tamaño de historial. Se mide el tiempo de pared desde el lanzamiento hasta que termina y se captura la salida; incluye arranque de Node, generación aleatoria y presentación del reporte. Para cada tamaño se hicieron tres ejecuciones y se informa la mediana. `reporteV01.js` conserva el comportamiento del reporte anterior como referencia; v1.0 incluye además clientes recurrentes, estrellas, combo, cupón y mejor semana.
+
+| Historial | v0.1 mediana | v1.0 mediana | Diferencia relativa v1.0 |
+| ---: | ---: | ---: | ---: |
+| 10.000 ventas | 119,908 ms | 127,440 ms | +6,3 % |
+| 100.000 ventas | 198,793 ms | 239,084 ms | +20,3 % |
+
+En esta ejecución v1.0 tarda algo más porque calcula y presenta más análisis; no se presenta como una reducción de tiempo frente a v0.1. Aun así, el proceso completo con 100.000 ventas tarda alrededor de 0,24 s, muy por debajo del límite de cinco segundos. Las funciones usadas por el reporte son lineales o constantes respecto a las ventas; el ranking ordena solo los productos distintos (`O(n + p log p)`), y `p` es cinco en el generador. No hay un recorrido cuadrático en el camino del reporte final.
+
 ## Riesgos
 
 Ordenados por impacto al crecer el historial, considerando tiempo, memoria adicional y mediciones:
@@ -108,6 +119,17 @@ Ambas alternativas optimizadas cumplen el límite de un segundo para 100.000 ven
 | `parMasCercano(precios, presupuesto)` | Ordena una copia y busca el mejor par con dos punteros. | `O(p log p)` por sort y `O(p)` de recorrido | `O(p)` | Verificado con los tres presupuestos solicitados; el catálogo contiene ocho artículos. |
 
 El sort numérico se realiza sobre una copia para preservar el catálogo original; su tiempo `O(p log p)` domina el recorrido de dos punteros. Los tiempos de las funciones de ventana son medianas de tres ejecuciones, con los 100.000 datos generados antes de medir.
+
+## Complejidad del reporte v1.0
+
+| Función de integración | Tiempo | Espacio adicional | Justificación |
+| --- | --- | --- | --- |
+| `serieDiariaGenerada` | `O(n + d log d)` | `O(d)` | Agrupa n ventas por fecha en un Map y ordena las d fechas distintas. |
+| `construirReporte` | `O(n + p log p + d log d)` esperado | `O(c + p + u + r + d)` | Ejecuta recorridos lineales, agrupa por categorías, ordena p productos y conserva agregados/resultados. No invoca algoritmos cuadráticos. |
+| `cargarEntrada` | `O(n)` con argumento; `O(1)` con datos precargados | `O(n)` al generar; `O(1)` al usar muestra existente | Valida `process.argv`; genera n ventas solo cuando se solicita historial sintético. |
+| `mostrarReporte` | `O(c + p + 1)` sobre los resultados resumidos | `O(c + p)` temporales para las tablas | Presenta agregados y limita la muestra de recurrentes a diez códigos. |
+
+En estas expresiones, `d` es el número de fechas y `u` los clientes distintos. Con el generador actual las fechas están limitadas a treinta y `p` a cinco productos; por eso el trabajo de agrupación del reporte se comporta como lineal respecto a `n`. La medición completa v1.0 a 100.000 ventas fue 239,084 ms (mediana de tres procesos).
 
 ## Análisis de combos y frecuencias
 

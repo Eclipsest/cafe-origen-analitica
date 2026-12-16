@@ -3,6 +3,7 @@ const a = require("./analitica");
 const { generarVentas } = require("./generador");
 const catalogo = require("./catalogo");
 const { ventasDiariasSeptiembre } = require("./datosDiarios");
+const { cargarEntrada, construirReporte } = require("./reporte");
 
 function verificar(nombre, condicion) {
     console.log(`${nombre}: ${condicion ? "OK" : "DIFERENTE"}`);
@@ -221,6 +222,21 @@ verificar(
 verificar(
     "parMasCercano no modifica el catálogo",
     catalogo[0].producto === "Origen Nariño 250 g"
+);
+const entradaReporteReal = cargarEntrada(undefined);
+const reporteIntegrado = construirReporte(
+    entradaReporteReal.ventas,
+    entradaReporteReal.serieDiaria,
+    entradaReporteReal.fuente
+);
+verificar(
+    "reporte integrado contiene las secciones v1.0",
+    reporteIntegrado.cantidadVentas === ventas.length &&
+        reporteIntegrado.recurrentes.length > 0 &&
+        Object.keys(reporteIntegrado.estrellasPorCiudad).length > 0 &&
+        reporteIntegrado.comboRegalo.total === 87000 &&
+        reporteIntegrado.clienteParaCupon === "C04" &&
+        reporteIntegrado.semana.diaInicio === 24
 );
 
 const ventasGeneradas = generarVentas(100);
